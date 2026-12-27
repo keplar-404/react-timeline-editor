@@ -274,7 +274,7 @@ export interface TimelineState {
     /** Default run from start to end, priority greater than autoEnd */
     toTime?: number;
     /** Whether it is automatically end after playback */
-    autoEnd?: boolean;
+    autoEnd?: boolean | (() => boolean);
     /** List of actionIds to run; runs all by default if not provided */
     runActionIds?: string[];
   }) => boolean;

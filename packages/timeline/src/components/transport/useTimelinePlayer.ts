@@ -219,7 +219,8 @@ export function useTimelinePlayer(
   const loopEndRef     = useRef(0);
 
   // Keep refs in sync with options synchronously on every render
-  loopEnabledRef.current = loop?.enabled ?? false;
+  // An empty or reversed region can't be looped, so treat it as disabled
+  loopEnabledRef.current = !!loop?.enabled && loop.end > loop.start;
   loopStartRef.current   = loop?.start   ?? 0;
   loopEndRef.current     = loop?.end     ?? 0;
 
@@ -262,7 +263,9 @@ export function useTimelinePlayer(
         ref.current?.setTime(loopStartRef.current);
       }
     }
-    ref.current?.play({ autoEnd: true });
+    // While looping, keep playing past the last action so the loop end is always reached.
+    // Checked on every frame, so the loop can be toggled during playback.
+    ref.current?.play({ autoEnd: () => !loopEnabledRef.current });
   }, [ref]);
 
   const pause = useCallback(() => {
