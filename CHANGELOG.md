@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [Unreleased]
+
+### Fixed
+
+- **Loop playback stopped by itself** — a loop ending at or after the end of the last action
+  played at most once and then stopped. The engine now continues from the new position when a
+  `setTimeByTick` listener seeks, and `useTimelinePlayer` keeps playing while the loop is active.
+
+### Added
+
+- `play({ autoEnd })` also accepts a function, checked on every frame.
+- Engine playback tests (`bun run test`).
+
+---
+
 ## [1.0.11] - 2026-03-13
 
 ### Fixed

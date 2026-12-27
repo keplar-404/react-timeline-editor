@@ -12,6 +12,7 @@
   "scripts": {
     "docs": "bun --filter docs run",
     "example": "bun --filter example run",
+    "test": "bun test packages",
     "build": "bun --filter '*' build || exit 1",
     "publish:alpha": "bash scripts/publish-alpha.sh",
     "publish:release": "bash scripts/publish-release.sh"

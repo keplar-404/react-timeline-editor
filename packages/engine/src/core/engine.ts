@@ -26,8 +26,8 @@ export interface ITimelineEngine extends Emitter<EventTypes> {
   play(param: {
     /** Default run from start to end, priority greater than autoEnd */
     toTime?: number;
-    /** Whether to automatically end after playback */
-    autoEnd?: boolean;
+    /** Whether to automatically end after playback. Pass a function to decide on every frame, e.g. to keep playing while a loop is active */
+    autoEnd?: boolean | (() => boolean);
   }): boolean;
   /** Pause */
   pause(): void;
@@ -159,8 +159,8 @@ export class TimelineEngine extends Emitter<EventTypes> implements ITimelineEngi
   play(param: {
     /** Default run from start to end, priority greater than autoEnd */
     toTime?: number;
-    /** Whether to automatically end after playback */
-    autoEnd?: boolean;
+    /** Whether to automatically end after playback. Pass a function to decide on every frame, e.g. to keep playing while a loop is active */
+    autoEnd?: boolean | (() => boolean);
   }): boolean {
     const { toTime, autoEnd } = param;
 
@@ -220,7 +220,7 @@ export class TimelineEngine extends Emitter<EventTypes> implements ITimelineEngi
   }
 
   /** Execute every frame */
-  private _tick(data: { now: number; autoEnd?: boolean; to?: number }) {
+  private _tick(data: { now: number; autoEnd?: boolean | (() => boolean); to?: number }) {
     if (this.isPaused) return;
     const { now, autoEnd, to } = data;
 
@@ -231,11 +231,14 @@ export class TimelineEngine extends Emitter<EventTypes> implements ITimelineEngi
     // Set current time
     if (to && to <= currentTime) currentTime = to;
     this.setTime(currentTime, true);
+    // A `setTimeByTick` listener may have moved the playhead (e.g. looping), so continue from the actual time
+    currentTime = this.getTime();
 
     // Execute actions
     this._tickAction(currentTime);
     // In case of automatic stop, check if all actions have finished executing
-    if (!to && autoEnd && this._next >= this._actionSortIds.length && this._activeActionIds.length === 0) {
+    const shouldAutoEnd = typeof autoEnd === 'function' ? autoEnd() : autoEnd;
+    if (!to && shouldAutoEnd && this._next >= this._actionSortIds.length && this._activeActionIds.length === 0) {
       this._end();
       return;
     }
